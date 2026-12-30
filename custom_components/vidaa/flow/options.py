@@ -128,6 +128,10 @@ class VidaaOptionsFlowHandler(OptionsSecurityMixin, OptionsMqttMixin, OptionsPla
                             CONF_SECONDARY_MAC_ADDRESS,
                             default=current_sec_mac or "",
                         ): str,
+                        vol.Optional(
+                            "wake_poll_interval",
+                            default=options.get("wake_poll_interval", 5),
+                        ): vol.All(vol.Coerce(int), vol.Range(min=1, max=300)),
                     }
                 ),
             ),

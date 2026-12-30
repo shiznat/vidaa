@@ -98,11 +98,13 @@
         "description": "Configure Wake-on-LAN power on and secondary network interface (Wi-Fi or Ethernet). Active Primary MAC: {primary_mac}.",
         "data": {
           "enable_wol": "Enable Wake-on-LAN (WoL)",
-          "secondary_mac_address": "Secondary MAC Address (Wi-Fi or Ethernet)"
+          "secondary_mac_address": "Secondary MAC Address (Wi-Fi or Ethernet)",
+          "wake_poll_interval": "Power-State Poll Interval (seconds)"
         },
         "data_description": {
           "enable_wol": "Broadcasts magic packets to wake the TV from deep sleep or standby when network interfaces power down.",
-          "secondary_mac_address": "Enter the TV's second physical network interface MAC (e.g. Ethernet MAC if connected via Wi-Fi, or vice-versa). WoL magic packets will be broadcast simultaneously to both MAC addresses."
+          "secondary_mac_address": "Enter the TV's second physical network interface MAC (e.g. Ethernet MAC if connected via Wi-Fi, or vice-versa). WoL magic packets will be broadcast simultaneously to both MAC addresses.",
+          "wake_poll_interval": "How often the integration checks the TV's true power state over SSH while it reads as off. Lower reacts faster to the power button; 5s is responsive, 20s is quieter."
         }
       },
       "playback_sources": {

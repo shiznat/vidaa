@@ -65,6 +65,7 @@ from .migration import (
 )
 from .mqtt.discovery import async_clear_entry_discovery
 from .protocol import resolve_ca_certificate, resolve_certificates
+from .tv.wake_poller import DEFAULT_SSH_KEY_PATH, DEFAULT_WAKE_POLL_INTERVAL, async_run_wake_poller
 from .services import async_setup_services
 from .setup_helpers import async_build_entry_client, register_client_auth_callbacks, update_entry_tokens
 
@@ -118,6 +119,7 @@ class VidaaData:
     turn_on: PluggableAction | None = None
     artwork_tracker: ArtworkReachabilityTracker | None = None
     mqtt_bridge: VidaaMqttBridge | None = None
+    wake_poller: asyncio.Task | None = None
 
 
 HisenseVidaaData = VidaaData
@@ -210,6 +212,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: VidaaConfigEntry) -> boo
 
             mqtt_bridge = _VidaaMqttBridge(hass, entry, client)
 
+        wake_poller_task: asyncio.Task | None = None
+        if entry.options.get("enable_wake_poller", True):
+            wake_poller_task = hass.async_create_background_task(
+                async_run_wake_poller(
+                    client,
+                    interval=float(entry.options.get("wake_poll_interval", DEFAULT_WAKE_POLL_INTERVAL)),
+                    key_path=str(entry.options.get("ssh_key_path", DEFAULT_SSH_KEY_PATH)),
+                ),
+                name="vidaa_wake_poller",
+            )
+
         entry.runtime_data = VidaaData(
             client=client,
             platforms=platforms_to_setup,
@@ -217,6 +230,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VidaaConfigEntry) -> boo
             turn_on=PluggableAction(),
             artwork_tracker=artwork_tracker,
             mqtt_bridge=mqtt_bridge,
+            wake_poller=wake_poller_task,
         )
 
         await hass.config_entries.async_forward_entry_setups(entry, platforms_to_setup)
@@ -291,8 +305,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: VidaaConfigEntry) -> bo
     client = runtime_data.client if runtime_data else None
     mqtt_bridge = getattr(runtime_data, "mqtt_bridge", None) if runtime_data else None
 
+    wake_poller = getattr(runtime_data, "wake_poller", None) if runtime_data else None
     unload_ok = await hass.config_entries.async_unload_platforms(entry, platforms)
     if unload_ok:
+        if wake_poller is not None and not wake_poller.done():
+            wake_poller.cancel()
         if mqtt_bridge is not None:
             await mqtt_bridge.async_stop()
         if client:

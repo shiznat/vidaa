@@ -97,7 +97,14 @@ def apply_state_update(client: _ClientAttrBase, data: Any) -> None:
         client.channel_param = None
         client.current_program = None
         client.keyboard_active = False
-    elif statetype in ("launcher", "remote_launcher"):
+        # Native art mode (the power button's wallpaper) launches the art
+        # gallery web app; report it as the wallpaper/off side of the power
+        # state rather than "on". The art gallery app/source info is kept so
+        # artwork features still work. The silent wake is caught by the
+        # wake poller (tv/wake_poller.py).
+        app_identity = str(canonical_name or raw_name or "").lower()
+        if "art gallery" in app_identity:
+            client.state = "off"
         client.current_app = "Home Launcher"
         client.current_app_id = None
         client.connected_device = None
