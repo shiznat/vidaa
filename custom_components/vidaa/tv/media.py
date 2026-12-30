@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .media_actions import (
+    LAUNCHER_SOURCE_NAME,
     async_execute_play_media,
     async_execute_select_source,
     clean_source_label,
@@ -187,6 +188,9 @@ def build_media_player_source_list(
                 sources.append(f"{source_name} ({dev_label})")
             else:
                 sources.append(source_name)
+    # The launcher/home screen is always a selectable input, independent of
+    # the configured source list.
+    sources.append(LAUNCHER_SOURCE_NAME)
 
     if include_apps and app_dict:
         full_list = sorted(sources) + sorted(app_dict.keys())
@@ -197,7 +201,8 @@ def build_media_player_source_list(
         filtered = [
             s
             for s in full_list
-            if s in configured_sources
+            if s == LAUNCHER_SOURCE_NAME
+            or s in configured_sources
             or clean_source_label(s) in configured_sources
             or (current_source and s == current_source)
         ]

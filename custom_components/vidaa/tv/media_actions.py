@@ -10,10 +10,15 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from ..client import VidaaClient
 
+# The launcher/home screen is not a listed input or app; it is addressed by
+# this name and driven with the home key.
+LAUNCHER_SOURCE_NAME = "Home Launcher"
+
 __all__ = [
     "async_execute_play_media",
     "async_execute_select_source",
     "clean_source_label",
+    "LAUNCHER_SOURCE_NAME",
 ]
 
 
@@ -144,6 +149,11 @@ async def async_execute_select_source(
     cleaned_source = clean_source_label(source)
     source_lower = source.strip().lower()
     cleaned_lower = cleaned_source.strip().lower()
+
+    # The launcher/home screen is not a listed input or app: drive the TV to
+    # it with the home key instead of a source/app change.
+    if cleaned_lower == LAUNCHER_SOURCE_NAME.lower():
+        return bool(await client.async_send_key("KEY_HOME"))
 
     app = app_dict.get(source) or app_dict.get(cleaned_source)
     if not app:

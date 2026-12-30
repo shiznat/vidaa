@@ -28,6 +28,8 @@ KEY_ALIASES: dict[str, str] = {
     "return": "KEY_RETURNS",
     "returns": "KEY_RETURNS",
     "home": "KEY_HOME",
+    "home launcher": "KEY_HOME",
+    "launcher": "KEY_HOME",
     "menu": "KEY_MENU",
     "settings": "KEY_MENU",
     "options": "KEY_MENU",
